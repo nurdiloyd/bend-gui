@@ -1,0 +1,4 @@
+# Every text file is LF in the repository AND in the working tree, on every
+# platform, as in the projects that use BendGUI. Binary files (the fonts) are
+# detected as binary.
+* text=auto eol=lf

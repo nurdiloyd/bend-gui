@@ -1,0 +1,1087 @@
+<title>BendGUI Workflow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; each repository keeps one colour everywhere (engine indigo, gui teal, sands amber). */
+:root {
+  --bg: #F4F5F8;
+  --surface: #FFFFFF;
+  --ink: #161B26;
+  --muted: #5A6273;
+  --line: #DCE0E8;
+  --code-bg: #ECEEF3;
+  --engine: #4656D0;
+  --engine-soft: #E7E9FB;
+  --gui: #0B8676;
+  --gui-soft: #DDF2EE;
+  --sands: #A9630D;
+  --sands-soft: #F6E9D6;
+  --font-display: "Gabarito", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F121A;
+    --surface: #171B25;
+    --ink: #E5E8EF;
+    --muted: #9AA2B4;
+    --line: #2A3142;
+    --code-bg: #1F2431;
+    --engine: #919DFF;
+    --engine-soft: #1E2342;
+    --gui: #4FC7B3;
+    --gui-soft: #12302B;
+    --sands: #E3A453;
+    --sands-soft: #33250F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F121A;
+  --surface: #171B25;
+  --ink: #E5E8EF;
+  --muted: #9AA2B4;
+  --line: #2A3142;
+  --code-bg: #1F2431;
+  --engine: #919DFF;
+  --engine-soft: #1E2342;
+  --gui: #4FC7B3;
+  --gui-soft: #12302B;
+  --sands: #E3A453;
+  --sands-soft: #33250F;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+@media (max-width: 900px) {
+  .page { padding-block: 24px 56px; }
+}
+
+main { min-width: 0; display: flex; flex-direction: column; gap: 38px; }
+section { scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(32px, 5vw, 46px); font-weight: 800; line-height: 1.08; }
+h2 { font-size: 27px; font-weight: 700; line-height: 1.2; }
+h3 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+p { margin: 0; }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.lede { font-size: 17px; color: var(--ink); }
+.section-intro { max-width: 68ch; color: var(--muted); }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+
+/* Repo identity */
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.tag.e { color: var(--engine); background: var(--engine-soft); }
+.tag.g { color: var(--gui); background: var(--gui-soft); }
+.tag.s { color: var(--sands); background: var(--sands-soft); }
+.tag.all { color: var(--muted); background: var(--code-bg); }
+
+.repos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 760px) { .repos { grid-template-columns: minmax(0, 1fr); } }
+.repo {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--repo-color);
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.repo.e { --repo-color: var(--engine); }
+.repo.g { --repo-color: var(--gui); }
+.repo.s { --repo-color: var(--sands); }
+.repo h3 { color: var(--repo-color); font-size: 19px; }
+.repo .what { font-size: 14px; }
+.repo dl { margin: 4px 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; font-size: 13px; }
+.repo dt { color: var(--muted); }
+.repo dd { margin: 0; font-family: var(--font-mono); font-size: 12.5px; overflow-wrap: anywhere; }
+
+/* Diagram */
+.figure {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  overflow-x: auto;
+}
+.figure svg { display: block; width: 100%; min-width: 740px; height: auto; }
+.figcaption { font-size: 13px; color: var(--muted); }
+.d-text { fill: var(--ink); font-family: var(--font-body); font-size: 12.5px; }
+.d-muted { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+.d-mono { fill: var(--muted); font-family: var(--font-mono); font-size: 11.5px; }
+.d-title { font-family: var(--font-display); font-size: 19px; font-weight: 700; }
+.d-sub { font-family: var(--font-display); font-size: 15px; font-weight: 700; fill: var(--ink); }
+.d-label { fill: var(--ink); font-family: var(--font-body); font-size: 12px; font-weight: 500; }
+.d-engine-box { fill: var(--surface); stroke: var(--engine); stroke-width: 1.5; }
+.d-engine-part { fill: var(--engine-soft); stroke: none; }
+.d-gui-box { fill: var(--gui-soft); stroke: var(--gui); stroke-width: 1.5; }
+.d-sands-box { fill: var(--sands-soft); stroke: var(--sands); stroke-width: 1.5; }
+.d-engine-ink { fill: var(--engine); }
+.d-gui-ink { fill: var(--gui); }
+.d-sands-ink { fill: var(--sands); }
+.d-arrow { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.d-arrowhead { fill: var(--muted); }
+.d-faint { fill: var(--muted); font-family: var(--font-body); font-size: 11.5px; font-style: italic; }
+
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 760px) { .facts { grid-template-columns: minmax(0, 1fr); } }
+.facts li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.facts strong { font-weight: 600; }
+
+/* Flow */
+.flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; counter-reset: step; }
+.flow > li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 22px;
+  position: relative;
+}
+.flow > li::before {
+  content: counter(step);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--surface);
+  background: var(--ink);
+  position: relative;
+  z-index: 1;
+}
+.flow > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 36px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.flow .step { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-top: 4px; }
+.flow .step h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.flow .step h3 code { font-size: 13px; font-weight: 500; }
+.flow .step p { max-width: 70ch; }
+.flow .step ul { margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; max-width: 70ch; }
+.cmd {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--code-bg);
+  border-radius: 6px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  white-space: pre;
+  max-width: 100%;
+}
+.note {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 76ch;
+}
+.note strong { color: var(--ink); font-weight: 600; }
+
+/* Rules */
+.shared { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .shared { grid-template-columns: minmax(0, 1fr); } }
+.rule {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.rule h3 { font-size: 16px; }
+.rule p { font-size: 14px; color: var(--muted); }
+.rule p strong { color: var(--ink); font-weight: 600; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+thead th { font-family: var(--font-display); font-size: 15px; font-weight: 700; background: var(--bg); position: sticky; top: 0; }
+thead th.e { color: var(--engine); }
+thead th.g { color: var(--gui); }
+thead th.s { color: var(--sands); }
+tbody th { font-weight: 600; width: 130px; color: var(--ink); }
+td { color: var(--ink); }
+td .small { color: var(--muted); }
+
+/* Verification */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1020px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.card h3 { font-size: 16px; }
+.card p { font-size: 14px; color: var(--muted); }
+
+/* Decisions */
+.decision-block { display: flex; flex-direction: column; gap: 14px; }
+.decision-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+.decision-head h3 { font-size: 20px; }
+.decision-head p { color: var(--muted); font-size: 14px; }
+.dlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.dlist li {
+  display: grid;
+  grid-template-columns: 24px 96px minmax(0, 1fr);
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 560px) { .dlist li { grid-template-columns: 24px minmax(0, 1fr); gap: 2px 10px; } .dlist .what { grid-column: 2; } }
+.dlist .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.dlist .what { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dlist .what strong { font-weight: 600; }
+.dlist .what span { color: var(--muted); font-size: 14px; }
+
+.dgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+@media (max-width: 760px) { .dgrid { grid-template-columns: minmax(0, 1fr); } }
+.dgrid li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.dgrid .num { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; color: var(--sands); padding-top: 1px; }
+.dgrid span.muted { color: var(--muted); }
+
+details { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-weight: 600;
+  list-style-position: inside;
+}
+summary:focus-visible { outline: 2px solid var(--engine); outline-offset: 2px; border-radius: 10px; }
+details[open] summary { border-bottom: 1px solid var(--line); }
+details .inner { padding: 4px 16px 14px; }
+details .inner .dgrid, details .inner .dlist { border-top: none; }
+
+/* Skills */
+.skills td:first-child { color: var(--muted); }
+.skills td code { white-space: nowrap; }
+.skills tr.group td {
+  background: var(--bg);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  padding-block: 8px;
+}
+
+/* Status */
+.status { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
+.status-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 560px) { .status-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+.status-row .key { font-weight: 600; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.status-row .val { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--font-mono); font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.chip.open { border-color: var(--sands); color: var(--sands); }
+.chip.done { color: var(--muted); }
+
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; max-width: 80ch; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+.bounds { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.view-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); align-self: flex-start; }
+.view-switch button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 7px; padding: 6px 14px; cursor: pointer; }
+.view-switch button[aria-pressed="true"] { color: var(--ink); background: var(--code-bg); }
+.view-switch button:focus-visible { outline: 2px solid var(--engine); outline-offset: 1px; }
+.table-wrap.compact table { min-width: 640px; font-size: 14px; }
+.table-wrap.compact th, .table-wrap.compact td { padding: 10px 14px; }
+[hidden] { display: none !important; }
+.verify-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.verify-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.verify-list li:last-child { border-bottom: 0; }
+.verify-list .vl-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--engine); background: var(--engine-soft); }
+.verify-list li > div { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.verify-list strong { font-family: var(--font-display); font-size: 15px; }
+.verify-list li > div span { color: var(--muted); font-size: 14px; }
+.verify-list .vl-tool { font-size: 13px; text-align: right; }
+@media (max-width: 560px) { .verify-list li { grid-template-columns: 26px minmax(0, 1fr); } .verify-list .vl-tool { grid-column: 2; text-align: left; } }
+.section-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.section-head .view-switch { align-self: center; }
+.lang-bar { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); display: flex; justify-content: center; pointer-events: none; z-index: 10; }
+.lang-bar .lang-switch { pointer-events: auto; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
+.lang-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.lang-switch button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 7px; padding: 6px 14px; cursor: pointer; }
+.lang-switch button[aria-pressed="true"] { color: var(--ink); background: var(--code-bg); }
+.lang-switch button:focus-visible { outline: 2px solid var(--engine); outline-offset: 1px; }
+.skills-compact td:first-child { width: 34%; }
+.dlist { counter-reset: decision; }
+.dlist li { counter-increment: decision; }
+.dlist li::before { content: counter(decision); font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--engine); padding-top: 2px; text-align: right; font-variant-numeric: tabular-nums; }
+table.skills { min-width: 0; }
+@media (max-width: 700px) { .skills td code { white-space: normal; overflow-wrap: anywhere; } }
+.sands-all > summary { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+.skills-block > summary .muted { font-family: var(--font-body); font-size: 14px; font-weight: 400; }
+.skills-block .inner { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.tabs { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 6px; padding: 10px 0 6px; background: var(--bg); }
+.tab-list { flex: 0 1 auto; min-width: 0; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tab-list::-webkit-scrollbar { display: none; }
+.tab-list button { position: relative; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 7px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
+.tab-list button:hover { color: var(--ink); }
+.tab-list button[aria-selected="true"] { position: sticky; left: 0; right: 0; color: var(--ink); background: var(--code-bg); z-index: 1; }
+.tab-list button:focus-visible { outline: 2px solid var(--engine); outline-offset: 1px; }
+main > section > h2, main > section > .section-head > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+main > section .section-head > .view-switch { display: none; }
+.tabs .view-switch { margin-left: auto; flex: none; align-self: center; }
+main > section > .section-head { display: none; }
+main > .tabs { margin-bottom: -38px; }
+main > section[role="tabpanel"] { --panel-pad: 24px; background: var(--panel-bg); border: 1px solid var(--line); border-radius: 12px; padding: var(--panel-pad); }
+@media (max-width: 600px) { main > section[role="tabpanel"] { --panel-pad: 16px; } }
+:root { --panel-bg: color-mix(in srgb, var(--surface) 45%, var(--bg)); }
+.tab-list button { flex: none; }
+.tab-list button[aria-selected="true"] { overflow: hidden; text-overflow: ellipsis; }
+.tab-list { clip-path: none; }
+html[data-view="compact"] .dlist .what > span { display: none; }
+html[data-view="compact"] .d-more { display: none; }
+html[data-view="compact"] .dlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+@media (max-width: 760px) { html[data-view="compact"] .dlist { grid-template-columns: minmax(0, 1fr); } }
+.d-more { display: block; margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+html[data-view="detailed"] .sands-all .dgrid { grid-template-columns: minmax(0, 1fr); }
+.gdd { max-width: 78ch; }
+.gdd-sec { padding: 18px 0 6px; border-top: 1px solid var(--line); }
+.gdd-sec:first-child { border-top: none; padding-top: 4px; }
+.gdd-sec h3 { margin: 0 0 10px; }
+.gdd-sec p, .gdd-sec ul, .gdd-sec ol { margin: 0 0 12px; }
+.gdd-sec ul, .gdd-sec ol { padding-left: 22px; }
+.gdd-sec li { margin: 0 0 6px; }
+.gdd-sec .table-wrap { margin: 0 0 12px; }
+.gdd-sec .table-wrap table { min-width: 0; }
+.gdd-source { margin-top: 6px; }
+html[data-view="compact"] .gdd-sec > :not(h3):not(:nth-child(2)) { display: none; }
+.repo-link { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+.repo-link:hover { border-bottom-color: currentColor; }
+.repo-where { display: flex; gap: 8px; margin: 0; color: var(--muted); font-size: 14px; }
+.repo-where dt { font-weight: 600; }
+.repo-where dd { margin: 0; font-family: var(--font-mono); }
+h1 .tag { font-size: 0.5em; vertical-align: middle; margin-right: 6px; }
+details.fixed > summary { cursor: default; pointer-events: none; list-style: none; }
+details.fixed > summary::-webkit-details-marker { display: none; }
+.status-row.solo { grid-template-columns: minmax(0, 1fr); }
+</style>
+
+<div class="lang-bar">
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" data-lang="tr" aria-pressed="false">Türkçe</button>
+  </div>
+</div>
+<div class="page" lang="en" data-lang-page="en">
+  <main>
+    <header style="display:flex;flex-direction:column;gap:18px">
+      <p class="eyebrow">16 November 2026 · <a href="https://claude.ai/artifact/7Pm9fAsSBq9KRZPSPSf4cJ">← Ghost Engine Workflow</a></p>
+      <h1><span class="tag g">project-gui</span> BendGUI Workflow</h1>
+      <p class="lede">BendGUI: the immediate-mode UI library that draws the editor's panels, buttons and text fields.</p>
+      <p class="section-intro">How the three repositories connect is on the <a href="https://claude.ai/artifact/3AVrDcHqiHqAfUteqmspPf">engine's page</a>; the skills they share are on the <a href="https://claude.ai/artifact/7Pm9fAsSBq9KRZPSPSf4cJ">Ghost Engine Workflow</a> page.</p>
+      <dl class="repo-where"><dt>Location</dt><dd>~/project-engine/project-gui/</dd></dl>
+    </header>
+
+    <section id="akis" aria-labelledby="h-akis">
+      <h2 id="h-akis">How a piece of work goes</h2>
+      <p class="section-intro">BendGUI has no checkout of its own: a change to it is made inside a project's worktree, in its <code>project-gui/</code> submodule, and reaches master only once the projects that use it have tried it.</p>
+      <ol class="flow">
+        <li>
+          <div class="step">
+            <h3>Where the work is done</h3>
+            <ul>
+              <li>In the worktree of the engine work that needs it (the engine's <code>new-space</code>), never in a main checkout.</li>
+              <li>On a branch of its own from project-gui's <code>origin/master</code>, never on the detached HEAD a submodule stands at.</li>
+            </ul>
+            <span class="cmd">git -C project-gui checkout --no-track -b &lt;name&gt; origin/master</span>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <h3>Change</h3>
+            <ul>
+              <li>BendGUI includes no engine header, and only the editor links it: neither the runtime nor a player carries any of it.</li>
+              <li>A change to what an existing call draws reaches every project that uses it at once.</li>
+              <li><code>bend-gui-source/src/stb/</code> is vendored and never edited; a font added or changed has its line in each project's notices.</li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <h3>Try it</h3>
+            <p>Build the engine with it and try it in an editor window of your own. A branch that changes nothing under <code>bend-gui-source/</code> (docs, skills) gives the projects nothing to build and needs no trying.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <h3>Commit and push</h3>
+            <p>Commit inside <code>project-gui/</code> and push the branch to project-gui's origin, which carries it to the other projects; each project's branch records the commit it tried (<code>git add project-gui</code>).</p>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <h3>Merge, only when you say so <code>project-gui:merge-to-master</code></h3>
+            <ul>
+              <li>From the submodule it was made in: origin's master merged into the branch first if it moved.</li>
+              <li>A <code>--no-ff</code> merge pushed to project-gui's master, and the work branch deleted from origin.</li>
+              <li>Each project's branch is then moved to the merge and merged by that project's own skill.</li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <h3>Keep up to date <code>project-gui:update-space</code></h3>
+            <p>Says how far the project you are in is behind project-gui's master, changing nothing; the project's own <code>update-space</code> moves the submodule.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="note"><strong>End of a session:</strong> nothing uncommitted in <code>project-gui/</code>, and every branch made there pushed, or it goes with the worktree.</p>
+    </section>
+
+    <section id="dogrulama" aria-labelledby="h-dogrulama">
+      <div class="section-head">
+        <h2 id="h-dogrulama">Programmatic verification</h2>
+        <div class="view-switch" role="group" aria-label="View">
+          <button type="button" data-view="compact" aria-pressed="true">Compact</button>
+          <button type="button" data-view="detailed" aria-pressed="false">Detailed</button>
+        </div>
+      </div>
+      <p class="section-intro" data-view-panel="compact">BendGUI is checked in the engine's editor, in a window of your own, by the editor's agent server; what it draws is read off screenshots.</p>
+      <p class="section-intro" data-view-panel="detailed" hidden>BendGUI has no app of its own here: a change is tried in an engine editor built with it, in a window of your own (<code>dev.py open</code>), and judged by the editor's commands and the colours of its screenshots. Every request carries its agent's name (<code>X-Ghost-Agent</code>).</p>
+      <ol class="verify-list" data-view-panel="compact">
+        <li><span class="vl-n">1</span><div><strong>An editor of your own</strong><span>Build the engine with the change and open a window of your own.</span></div><span class="vl-tool"><code>dev.py open</code></span></li>
+        <li><span class="vl-n">2</span><div><strong>Commands first</strong><span>Open what you change by its command, not by a click.</span></div><span class="vl-tool"><code>show_*</code>, <code>set_theme_*</code></span></li>
+        <li><span class="vl-n">3</span><div><strong>Prove it with numbers</strong><span>“Looks right” is not enough; colours and edges off the screenshot.</span></div><span class="vl-tool"><code>pixels-debug.py</code></span></li>
+        <li><span class="vl-n">4</span><div><strong>The chat layer as the user</strong><span>Agents cannot reach the chat; test it as the user.</span></div><span class="vl-tool"><code>X-Ghost-As-User</code></span></li>
+        <li><span class="vl-n">5</span><div><strong>Release the lock</strong><span>Whoever sends keys takes the lock, and releases it when done.</span></div><span class="vl-tool"><code>release</code></span></li>
+      </ol>
+      <div class="cards" data-view-panel="detailed" hidden>
+        <div class="card">
+          <h3>An editor of your own</h3>
+          <p><code>dev.py build</code> in the worktree whose <code>project-gui/</code> holds the branch, then <code>dev.py open &lt;name&gt;</code>; never the editor on 9090. <code>dev.py close</code> when done.</p>
+        </div>
+        <div class="card">
+          <h3>Commands first</h3>
+          <p>The editor's popups, panels and theme are commands (<code>show_command_palette</code>, <code>show_export_popup</code>, <code>list_theme_*</code>, <code>set_theme_*</code>…), so what a change draws is brought up the same way every time.</p>
+        </div>
+        <div class="card">
+          <h3>Numbers, not pictures</h3>
+          <p><code>/screenshot</code> gives the frame in pixels; <code>pixels-debug.py sample | line | find | diff | stats</code> reads colours, edges and differences off it. <code>?overlay=1</code> shows the agent's glow and cursor too.</p>
+        </div>
+        <div class="card">
+          <h3>The user's layer</h3>
+          <p>An agent's input reaches only the base layer. To try the chat layer, send <code>/input</code> with <code>X-Ghost-As-User: 1</code> (Debug only): it takes the user's own path, no lock.</p>
+        </div>
+        <div class="card">
+          <h3>Release the lock</h3>
+          <p>The input tools take the lock, and the user's mouse and keyboard are kept off everything but the chat. Call <code>release</code> when done; otherwise it drops by itself after 120 seconds.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="kurallar" aria-labelledby="h-kurallar">
+      <h2 id="h-kurallar">Rules</h2>
+      <p class="section-intro">This repository's rules, the ones it shares with the other two included.</p>
+      <div class="gdd">
+        <div class="gdd-sec">
+          <h3>No work on master</h3>
+          <p>Every piece of work is on its own branch, in the <code>project-gui/</code> of a project's worktree (<code>git -C project-gui checkout --no-track -b &lt;name&gt; origin/master</code>), never on the submodule's detached HEAD. It reaches master only through <code>merge-to-master</code>.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Code style</h3>
+          <p><strong>Allman braces</strong>, braces even around one-line blocks, unabbreviated names (<code>deltaTime</code>, not <code>dt</code>); the engine's <code>rules.md</code>. The K&amp;R style in <code>BendGUI.cpp</code> is not to be copied.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Language</h3>
+          <p><strong>Turkish with you.</strong> Code, commit messages, plans and docs in English.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Always open your own editor</h3>
+          <p>It has no editor of its own; a change is tried in an engine window the session opened itself.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>scene.json only while the project is closed</h3>
+          <p>It has no scene.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Third-party code is not touched</h3>
+          <p><code>bend-gui-source/src/stb/**</code> is never edited. If a font changes, the projects' <code>THIRD_PARTY_NOTICES.txt</code> changes too.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Commit format</h3>
+          <p>Types: feat, fix, refactor, style, test, docs, build, chore<br><span class="small">Scopes: gui, build, docs</span></p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Version</h3>
+          <p>No number. Each project tracks it by the commit it records (<code>git add project-gui</code>).</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Before a merge</h3>
+          <p>The change must have been built and tried in the project that uses BendGUI. Once the GUI is merged into its master, the project's branch records that merge commit, and that is how the project's master gets it.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Boundaries</h3>
+          <p><ul class="bounds">
+                <li>It includes no engine header; only the editor links it.</li>
+                <li>Adding is cheap; changing what an existing call draws or returns reaches every project that uses it. Since Ghost Todo is paused, changes are tried in the engine only for now.</li>
+                <li><code>stb/</code> is third-party and never edited; if a font changes, the projects' <code>THIRD_PARTY_NOTICES.txt</code> changes too.</li>
+              </ul></p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Must change in the same commit</h3>
+          <p>When a font is added or removed: both projects' <code>THIRD_PARTY_NOTICES.txt</code>.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Plans</h3>
+          <p>No plans folder: a BendGUI change is written up in the plan of the project that needs it. If a piece of work of its own spans more than one session, a <code>.claude/plans/&lt;name&gt;.md</code> is made, in the same format. Design notes are in <code>bend-gui-source/ARCHITECTURE.md</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="kararlar" aria-labelledby="h-kararlar">
+      <h2 id="h-kararlar">Decisions</h2>
+      <p class="section-intro">These decisions are made and are not reopened. If one is to change, it changes on your word and is written into its plan with the date.</p>
+
+      <div class="decision-block">
+            <ul class="dlist">
+          <li><span class="when">—</span><span class="what"><strong>Immediate mode.</strong><span>UI state is not kept as a tree of objects; <code>DrawButton()</code> returns true on the frame it is clicked.</span></span></li>
+          <li><span class="when">—</span><span class="what"><strong>The pointer goes by layers.</strong><span>What is in front is what opened a layer (<code>BeginLayer</code>, <code>OccupyRect</code>), not what was drawn later. Every popup in the editor is a layer.</span></span></li>
+        </ul>
+      </div>
+
+    </section>
+
+    <section id="beceriler" aria-labelledby="h-beceriler">
+      <div class="section-head">
+        <h2 id="h-beceriler">Skills</h2>
+        <div class="view-switch" role="group" aria-label="View">
+          <button type="button" data-view="compact" aria-pressed="true">Compact</button>
+          <button type="button" data-view="detailed" aria-pressed="false">Detailed</button>
+        </div>
+      </div>
+      <p class="section-intro" data-view-panel="compact">Each project keeps its repeated steps as skills in <code>.claude/skills/</code>.</p>
+      <p class="section-intro" data-view-panel="detailed" hidden>Repeated steps are skills. What you say decides which one runs; the examples are the skills' own trigger phrases, in Turkish as you type them. Each project keeps its skills in its own <code>.claude/skills/</code> folder; Sands' skills also call on the engine's.</p>
+
+          <p class="note" style="margin:0">Called from the engine's submodule with the <code>project-gui:</code> prefix.</p>
+      <div class="table-wrap" data-view-panel="compact">
+        <table class="skills skills-compact">
+          
+          <tbody>
+            <tr class="group"><td colspan="2">Development workflow</td></tr>
+            <tr><td><code>project-gui:merge-to-master</code></td><td>Merges a BendGUI branch into master.</td></tr>
+            <tr><td><code>project-gui:update-space</code></td><td>How far behind project-gui's master you are.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap" data-view-panel="detailed" hidden>
+        <table class="skills">
+          <thead>
+            <tr><th scope="col">You say</th><th scope="col">Skill</th><th scope="col">What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="3">Development workflow</td></tr>
+            <tr><td>"BendGUI dalını birleştir" (merge the BendGUI branch)</td><td><code>project-gui:merge-to-master</code></td><td>Only on your word: once the change has been built and tried in the projects that use it, merges it into project-gui's master with <code>--no-ff</code>; the projects' branches are moved to the merge commit.</td></tr>
+            <tr><td>"project-gui güncel mi" (is project-gui up to date)</td><td><code>project-gui:update-space</code></td><td>Reads and reports how far the submodule of the project you are in is behind origin's master; changes nothing. Suggests bringing a project that is behind forward on its own branch.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <section id="durum" aria-labelledby="h-durum">
+      <h2 id="h-durum">Status today</h2>
+      <p class="section-intro">Written from the repositories as they stood on 16 November 2026.</p>
+      <div class="status">
+        <div class="status-row solo">
+          <div class="val">
+            <p>master <span class="mono">116c7b1</span>. The library itself has not changed since 15 November; what changed is its workflow page (<code>docs/workflow.html</code>) and the README pointing at it.</p>
+            <p>No branch waits on origin. While Ghost Todo is paused, the engine alone builds and tries it, from a worktree's <code>project-gui/</code> submodule; there is no checkout of it on its own.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Sources: each repository's <span class="mono">CLAUDE.md</span> (<span class="mono">README.md</span> for project-gui), <span class="mono">rules.md</span>, the <span class="mono">.claude/plans/</span> and <span class="mono">.claude/skills/</span> folders, and the git history.
+    </footer>
+  </main>
+</div>
+
+<div class="page" lang="tr" data-lang-page="tr" hidden>
+  <main>
+    <header style="display:flex;flex-direction:column;gap:18px">
+      <p class="eyebrow">16 Kasım 2026 · <a href="https://claude.ai/artifact/7Pm9fAsSBq9KRZPSPSf4cJ">← Ghost Engine Çalışma Düzeni</a></p>
+      <h1><span class="tag g">project-gui</span> BendGUI'nin Çalışma Düzeni</h1>
+      <p class="lede">BendGUI: editörün panellerini, düğmelerini ve yazı alanlarını çizen immediate-mode arayüz kütüphanesi.</p>
+      <p class="section-intro">Üç deponun nasıl bağlandığı <a href="https://claude.ai/artifact/3AVrDcHqiHqAfUteqmspPf">motorun sayfasında</a>; ortak becerileri <a href="https://claude.ai/artifact/7Pm9fAsSBq9KRZPSPSf4cJ">Ghost Engine Çalışma Düzeni</a> sayfasında.</p>
+      <dl class="repo-where"><dt>Yer</dt><dd>~/project-engine/project-gui/</dd></dl>
+    </header>
+
+    <section id="akis-tr" aria-labelledby="h-akis-tr">
+      <h2 id="h-akis-tr">Bir işin yolu</h2>
+      <p class="section-intro">BendGUI'nin kendi checkout'u yok: değişiklik bir projenin worktree'sinde, onun <code>project-gui/</code> alt modülünde yapılır ve onu kullanan projelerde denenmeden master'a girmez.</p>
+      <ol class="flow">
+        <li>
+          <div class="step">
+            <h3>İş nerede yapılır</h3>
+            <ul>
+              <li>Onu gerektiren motor işinin worktree'sinde (motorun <code>new-space</code>'i), hiçbir zaman bir ana checkout'ta değil.</li>
+              <li>project-gui'nin <code>origin/master</code>'ından kendi dalında; alt modülün durduğu detached HEAD'de değil.</li>
+            </ul>
+            <span class="cmd">git -C project-gui checkout --no-track -b &lt;ad&gt; origin/master</span>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <h3>Değiştir</h3>
+            <ul>
+              <li>BendGUI motor başlığı içermez ve yalnız editör onu bağlar: ne runtime ne player onun bir parçasını taşır.</li>
+              <li>Var olan bir çağrının çizdiğini değiştiren bir değişiklik, onu kullanan bütün projelere aynı anda ulaşır.</li>
+              <li><code>bend-gui-source/src/stb/</code> dışarıdan alınmıştır ve düzenlenmez; eklenen ya da değişen bir fontun satırı her projenin lisans listesinde değişir.</li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <h3>Dene</h3>
+            <p>Motoru onunla derleyip kendi editör pencerende dene. <code>bend-gui-source/</code> altında hiçbir şeyi değiştirmeyen bir dal (belgeler, beceriler) projelere derleyecek bir şey vermez, denenmesi gerekmez.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <h3>Commit'le ve push'la</h3>
+            <p><code>project-gui/</code> içinde commit'le ve dalı project-gui'nin origin'ine push'la; diğer projelere öyle ulaşır. Her projenin dalı denediği commit'i kaydeder (<code>git add project-gui</code>).</p>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <h3>Birleştir, yalnız senin sözünle <code>project-gui:merge-to-master</code></h3>
+            <ul>
+              <li>Yapıldığı alt modülden: origin'in master'ı ilerlediyse önce dala birleştirilir.</li>
+              <li><code>--no-ff</code> birleştirme project-gui'nin master'ına push'lanır, iş dalı origin'den silinir.</li>
+              <li>Sonra her projenin dalı birleştirmeye taşınır ve o projenin kendi becerisiyle birleştirilir.</li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <h3>Güncel tut <code>project-gui:update-space</code></h3>
+            <p>Bulunduğun projenin project-gui'nin master'ından ne kadar geride olduğunu söyler, hiçbir şeyi değiştirmez; alt modülü projenin kendi <code>update-space</code>'i taşır.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="note"><strong>Oturum sonu:</strong> <code>project-gui/</code> içinde commit'lenmemiş bir şey yok ve orada açılan her dal push'lanmış; yoksa worktree'yle birlikte gider.</p>
+    </section>
+
+    <section id="dogrulama-tr" aria-labelledby="h-dogrulama-tr">
+      <div class="section-head">
+        <h2 id="h-dogrulama-tr">Programatik doğrulama</h2>
+        <div class="view-switch" role="group" aria-label="Görünüm">
+          <button type="button" data-view="compact" aria-pressed="true">Compact</button>
+          <button type="button" data-view="detailed" aria-pressed="false">Detailed</button>
+        </div>
+      </div>
+      <p class="section-intro" data-view-panel="compact">BendGUI motorun editöründe, kendi pencerende, editörün ajan sunucusuyla denetlenir; çizdiği ekran görüntülerinden okunur.</p>
+      <p class="section-intro" data-view-panel="detailed" hidden>BendGUI'nin burada kendi uygulaması yok: değişiklik onunla derlenmiş bir motor editöründe, kendi pencerende (<code>dev.py open</code>) denenir ve editörün komutlarıyla, ekran görüntülerinin renkleriyle değerlendirilir. Her istek kendi ajanının adını taşır (<code>X-Ghost-Agent</code>).</p>
+      <ol class="verify-list" data-view-panel="compact">
+        <li><span class="vl-n">1</span><div><strong>Kendi editörün</strong><span>Motoru değişiklikle derle ve kendi pencereni aç.</span></div><span class="vl-tool"><code>dev.py open</code></span></li>
+        <li><span class="vl-n">2</span><div><strong>Önce komut</strong><span>Değiştirdiğini tıklamayla değil, komutuyla aç.</span></div><span class="vl-tool"><code>show_*</code>, <code>set_theme_*</code></span></li>
+        <li><span class="vl-n">3</span><div><strong>Sayıyla kanıtla</strong><span>“Doğru görünüyor” yetmez; ekran görüntüsünden renkler ve kenarlar.</span></div><span class="vl-tool"><code>pixels-debug.py</code></span></li>
+        <li><span class="vl-n">4</span><div><strong>Sohbet katmanı kullanıcı gibi</strong><span>Ajanlar sohbete ulaşamaz; onu kullanıcı gibi dene.</span></div><span class="vl-tool"><code>X-Ghost-As-User</code></span></li>
+        <li><span class="vl-n">5</span><div><strong>Kilidi bırak</strong><span>Tuş gönderen kilidi alır; iş bitince bırakır.</span></div><span class="vl-tool"><code>release</code></span></li>
+      </ol>
+      <div class="cards" data-view-panel="detailed" hidden>
+        <div class="card">
+          <h3>Kendi editörün</h3>
+          <p><code>project-gui/</code>'si dalı tutan worktree'de <code>dev.py build</code>, sonra <code>dev.py open &lt;ad&gt;</code>; 9090'daki editör asla. İş bitince <code>dev.py close</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Önce komut</h3>
+          <p>Editörün açılır pencereleri, panelleri ve teması komut (<code>show_command_palette</code>, <code>show_export_popup</code>, <code>list_theme_*</code>, <code>set_theme_*</code>…); bir değişikliğin çizdiği her seferinde aynı yoldan açılır.</p>
+        </div>
+        <div class="card">
+          <h3>Görüntü değil, sayı</h3>
+          <p><code>/screenshot</code> kareyi piksel olarak verir; <code>pixels-debug.py sample | line | find | diff | stats</code> renkleri, kenarları ve farkları okur. <code>?overlay=1</code> ajanın parıltısını ve imlecini de gösterir.</p>
+        </div>
+        <div class="card">
+          <h3>Kullanıcının katmanı</h3>
+          <p>Bir ajanın girdisi yalnız taban katmana ulaşır. Sohbet katmanını denemek için <code>/input</code>'u <code>X-Ghost-As-User: 1</code> ile gönder (yalnız Debug): kullanıcının kendi yolundan gider, kilit almaz.</p>
+        </div>
+        <div class="card">
+          <h3>Kilidi bırak</h3>
+          <p>Girdi araçları kilidi alır; kullanıcının faresi ve klavyesi sohbet dışında her şeyden çekilir. İş bitince <code>release</code>, yoksa 120 saniye sonra kendiliğinden düşer.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="kurallar-tr" aria-labelledby="h-kurallar-tr">
+      <h2 id="h-kurallar-tr">Kurallar</h2>
+      <p class="section-intro">Bu deponun kuralları, diğer ikisiyle ortak olanlar da dahil.</p>
+      <div class="gdd">
+        <div class="gdd-sec">
+          <h3>Master'da iş yok</h3>
+          <p>Her iş kendi dalında, bir projenin worktree'sindeki <code>project-gui/</code> içinde (<code>git -C project-gui checkout --no-track -b &lt;ad&gt; origin/master</code>); alt modülün detached HEAD'inde asla. Master'a yalnız <code>merge-to-master</code> ile girer.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Kod biçimi</h3>
+          <p><strong>Allman parantezleri</strong>, tek satırlık bloklarda bile parantez, kısaltmasız adlar (<code>deltaTime</code>, <code>dt</code> değil); motorun <code>rules.md</code>'si. <code>BendGUI.cpp</code>'deki K&amp;R kopyalanmaz.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Dil</h3>
+          <p><strong>Seninle Türkçe.</strong> Kod, commit mesajları, planlar ve belgeler İngilizce.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Her zaman kendi editörünü aç</h3>
+          <p>Kendi editörü yok; değişiklik motorun, oturumun kendi açtığı bir penceresinde denenir.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>scene.json proje kapalıyken</h3>
+          <p>Sahnesi yok.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Dışarıdan alınan koda dokunulmaz</h3>
+          <p><code>bend-gui-source/src/stb/**</code> düzenlenmez. Bir yazı tipi değişirse projelerin <code>THIRD_PARTY_NOTICES.txt</code>'si de değişir.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Commit biçimi</h3>
+          <p>Tür: feat, fix, refactor, style, test, docs, build, chore<br><span class="small">Kapsam: gui, build, docs</span></p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Sürüm</h3>
+          <p>Numara yok. Her proje hangi commit'i kaydettiğiyle izler (<code>git add project-gui</code>).</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Birleşme şartı</h3>
+          <p>Değişiklik, BendGUI'yi kullanan projede derlenip denenmiş olmalı. GUI master'a birleşince, projenin dalı bu birleşme commit'ini kaydeder; projenin master'ı da onu böyle alır.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Sınırlar</h3>
+          <p><ul class="bounds">
+                <li>Motor başlığı içermez; yalnız editör bağlar.</li>
+                <li>Ekleme ucuzdur; var olan bir çağrının çizdiğini ya da döndürdüğünü değiştirmek onu kullanan her projeye ulaşır. Ghost Todo duraklatıldığı için şimdilik yalnız motorda denenir.</li>
+                <li><code>stb/</code> dışarıdan alındı, düzenlenmez; bir font değişirse projelerin <code>THIRD_PARTY_NOTICES.txt</code>'si de değişir.</li>
+              </ul></p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Aynı commit'te güncellenmesi gerekenler</h3>
+          <p>Bir yazı tipi eklenir ya da çıkarılırsa iki projenin <code>THIRD_PARTY_NOTICES.txt</code> dosyası.</p>
+        </div>
+        <div class="gdd-sec">
+          <h3>Planlar</h3>
+          <p>Plan klasörü yok: bir BendGUI değişikliği onu isteyen projenin planında yazılır. Kendi başına birden fazla oturum süren bir iş olursa <code>.claude/plans/&lt;ad&gt;.md</code> açılır, aynı biçimde. Tasarım notları <code>bend-gui-source/ARCHITECTURE.md</code>'de.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="kararlar-tr" aria-labelledby="h-kararlar-tr">
+      <h2 id="h-kararlar-tr">Kararlar</h2>
+      <p class="section-intro">Bunlar alınmış ve yeniden tartışılmayan kararlar. Biri değişecekse senin sözünle değişir ve planına tarihiyle yazılır.</p>
+
+      <div class="decision-block">
+            <ul class="dlist">
+          <li><span class="when">—</span><span class="what"><strong>Immediate mode.</strong><span>Arayüz durumu nesne ağacı olarak tutulmaz; <code>DrawButton()</code> tıklandığı karede true döner.</span></span></li>
+          <li><span class="when">—</span><span class="what"><strong>İmleç katmanlara göre.</strong><span>Önde olan, sonra çizilen değil, katman açandır (<code>BeginLayer</code>, <code>OccupyRect</code>). Editörün her açılır penceresi bir katman.</span></span></li>
+        </ul>
+      </div>
+
+    </section>
+
+    <section id="beceriler-tr" aria-labelledby="h-beceriler-tr">
+      <div class="section-head">
+        <h2 id="h-beceriler-tr">Beceriler</h2>
+        <div class="view-switch" role="group" aria-label="Görünüm">
+          <button type="button" data-view="compact" aria-pressed="true">Compact</button>
+          <button type="button" data-view="detailed" aria-pressed="false">Detailed</button>
+        </div>
+      </div>
+      <p class="section-intro" data-view-panel="compact">Her proje tekrarlanan adımlarını <code>.claude/skills/</code> içinde beceri olarak tutar.</p>
+      <p class="section-intro" data-view-panel="detailed" hidden>Tekrarlanan adımlar birer beceri (skill). Söylediğin cümle hangisinin çalışacağını belirler; örnekler becerilerin kendi tetik cümleleri. Her proje kendi becerilerini kendi <code>.claude/skills/</code> klasöründe tutar; Sands'inkiler motorunkilere de başvurur.</p>
+
+          <p class="note" style="margin:0">Motorun alt modülünden <code>project-gui:</code> önekiyle çağrılır.</p>
+      <div class="table-wrap" data-view-panel="compact">
+        <table class="skills skills-compact">
+          
+          <tbody>
+            <tr class="group"><td colspan="2">Geliştirme akışı</td></tr>
+            <tr><td><code>project-gui:merge-to-master</code></td><td>Bir BendGUI dalını master'a birleştirir.</td></tr>
+            <tr><td><code>project-gui:update-space</code></td><td>project-gui'nin master'ından ne kadar geride olduğunu söyler.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap" data-view-panel="detailed" hidden>
+        <table class="skills">
+          <thead>
+            <tr><th scope="col">Söylediğin</th><th scope="col">Beceri</th><th scope="col">Ne yapar</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="3">Geliştirme akışı</td></tr>
+            <tr><td>"BendGUI dalını birleştir"</td><td><code>project-gui:merge-to-master</code></td><td>Yalnız senin sözünle: değişikliği kullanan projelerde derlenip denendikten sonra project-gui'nin master'ına <code>--no-ff</code>; projelerin dalları birleşme commit'ine taşınır.</td></tr>
+            <tr><td>"project-gui güncel mi"</td><td><code>project-gui:update-space</code></td><td>Bulunduğun projenin alt modülünün origin'in master'ından ne kadar geride olduğunu okur ve söyler; hiçbir şeyi değiştirmez. Geride kalan projeyi kendi dalında ilerletmeyi önerir.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <section id="durum-tr" aria-labelledby="h-durum-tr">
+      <h2 id="h-durum-tr">Bugünkü durum</h2>
+      <p class="section-intro">16 Kasım 2026'da depolara bakılarak yazıldı.</p>
+      <div class="status">
+        <div class="status-row solo">
+          <div class="val">
+            <p>master <span class="mono">116c7b1</span>. Kütüphanenin kendisi 15 Kasım'dan beri değişmedi; değişen, çalışma düzeni sayfası (<code>docs/workflow.html</code>) ve ona yönlendiren README.</p>
+            <p>Origin'de bekleyen dal yok. Ghost Todo duraklatıldığı sürece onu yalnız motor derleyip deniyor, bir worktree'nin <code>project-gui/</code> alt modülünden; kendi başına bir checkout'u yok.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Kaynaklar: üç deponun <span class="mono">CLAUDE.md</span>'si (project-gui'de <span class="mono">README.md</span>), <span class="mono">rules.md</span>, <span class="mono">.claude/plans/</span> ve <span class="mono">.claude/skills/</span> klasörleri ve git geçmişleri.
+    </footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  var titles = { en: 'BendGUI Workflow', tr: 'BendGUI\'nin Çalışma Düzeni' };
+  var buttons = document.querySelectorAll('.lang-switch button');
+  var pages = document.querySelectorAll('[data-lang-page]');
+  function show(lang) {
+    for (var i = 0; i < pages.length; i++) { pages[i].hidden = pages[i].getAttribute('data-lang-page') !== lang; }
+    for (var j = 0; j < buttons.length; j++) { buttons[j].setAttribute('aria-pressed', String(buttons[j].getAttribute('data-lang') === lang)); }
+    document.documentElement.lang = lang;
+    document.title = titles[lang];
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('page-lang'); } catch (error) {}
+  show(saved === 'tr' ? 'tr' : 'en');
+  for (var k = 0; k < buttons.length; k++) {
+    buttons[k].addEventListener('click', function (event) {
+      var lang = event.currentTarget.getAttribute('data-lang');
+      show(lang);
+      try { localStorage.setItem('page-lang', lang); } catch (error) {}
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var switches = document.querySelectorAll('.view-switch');
+  for (var g = 0; g < switches.length; g++) {
+    (function (group) {
+      var section = group.closest('section');
+      var key = 'view-' + (section ? section.id : g);
+      var buttons = group.querySelectorAll('button');
+      var panels = section ? section.querySelectorAll('[data-view-panel]') : [];
+      function show(view) {
+        for (var i = 0; i < panels.length; i++) { panels[i].hidden = panels[i].getAttribute('data-view-panel') !== view; }
+        for (var j = 0; j < buttons.length; j++) { buttons[j].setAttribute('aria-pressed', String(buttons[j].getAttribute('data-view') === view)); }
+      }
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (error) {}
+      if (saved === 'detailed' || saved === 'compact') { show(saved); }
+      for (var k = 0; k < buttons.length; k++) {
+        buttons[k].addEventListener('click', function (event) {
+          var view = event.currentTarget.getAttribute('data-view');
+          show(view);
+          try { localStorage.setItem(key, view); } catch (error) {}
+        });
+      }
+    })(switches[g]);
+  }
+})();
+</script>
+<script>
+(function () {
+  var pages = document.querySelectorAll('[data-lang-page]');
+  var showers = [];
+  function selectEverywhere(id) { for (var q = 0; q < showers.length; q++) { showers[q](id); } }
+  for (var p = 0; p < pages.length; p++) {
+    (function (page) {
+      var main = page.querySelector('main');
+      var sections = main.querySelectorAll(':scope > section[id]');
+      if (!sections.length) { return; }
+      var bar = document.createElement('div');
+      bar.className = 'tabs';
+      var list = document.createElement('div');
+      list.className = 'tab-list';
+      list.setAttribute('role', 'tablist');
+      bar.appendChild(list);
+      var buttons = [];
+      function base(id) { return id.replace(/-tr$/, ''); }
+      function show(index, focus) {
+        for (var i = 0; i < sections.length; i++) {
+          var on = i === index;
+          sections[i].hidden = !on;
+          buttons[i].setAttribute('aria-selected', String(on));
+          buttons[i].tabIndex = on ? 0 : -1;
+        }
+        if (focus) { buttons[index].focus(); }
+      }
+      function showById(id) {
+        for (var j = 0; j < sections.length; j++) { if (base(sections[j].id) === id) { show(j, false); } }
+      }
+      showers.push(showById);
+      function choose(index, focus) {
+        var id = base(sections[index].id);
+        try { localStorage.setItem('page-tab', id); } catch (error) {}
+        selectEverywhere(id);
+        if (focus) { buttons[index].focus(); }
+      }
+      for (var i = 0; i < sections.length; i++) {
+        (function (index) {
+          var section = sections[index];
+          var heading = section.querySelector(':scope > h2, :scope > .section-head > h2');
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.setAttribute('role', 'tab');
+          button.id = 'tab-' + section.id;
+          button.setAttribute('aria-controls', section.id);
+          section.setAttribute('role', 'tabpanel');
+          section.setAttribute('aria-labelledby', button.id);
+          button.textContent = heading ? heading.textContent : section.id;
+          button.addEventListener('click', function () { choose(index, false); });
+          button.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowRight') { choose((index + 1) % sections.length, true); }
+            if (event.key === 'ArrowLeft') { choose((index + sections.length - 1) % sections.length, true); }
+          });
+          buttons.push(button);
+          list.appendChild(button);
+        })(i);
+      }
+      var views = document.createElement('div');
+      views.className = 'view-switch';
+      views.setAttribute('role', 'group');
+      views.setAttribute('aria-label', page.getAttribute('data-lang-page') === 'tr' ? 'Görünüm' : 'View');
+      var viewButtons = [];
+      function setView(view) {
+        var panels = document.querySelectorAll('main [data-view-panel]');
+        for (var v = 0; v < panels.length; v++) { panels[v].hidden = panels[v].getAttribute('data-view-panel') !== view; }
+        document.documentElement.setAttribute('data-view', view);
+        var all = document.querySelectorAll('.tabs .view-switch button');
+        for (var w = 0; w < all.length; w++) { all[w].setAttribute('aria-pressed', String(all[w].getAttribute('data-view') === view)); }
+      }
+      ['compact', 'detailed'].forEach(function (view) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('data-view', view);
+        b.textContent = view === 'compact' ? 'Compact' : 'Detailed';
+        b.addEventListener('click', function () {
+          setView(view);
+          try { localStorage.setItem('page-view', view); } catch (error) {}
+        });
+        viewButtons.push(b);
+        views.appendChild(b);
+      });
+      bar.appendChild(views);
+      var savedView = null;
+      try { savedView = localStorage.getItem('page-view'); } catch (error) {}
+      setView(savedView === 'detailed' ? 'detailed' : 'compact');
+      main.insertBefore(bar, sections[0]);
+      var saved = null;
+      try { saved = localStorage.getItem('page-tab'); } catch (error) {}
+      var start = 0;
+      for (var k = 0; k < sections.length; k++) { if (base(sections[k].id) === saved) { start = k; } }
+      show(start, false);
+    })(pages[p]);
+  }
+})();
+</script>
+<script>
+(function () {
+  var MIN = 120;
+  var lists = document.querySelectorAll('.tab-list');
+  for (var i = 0; i < lists.length; i++) {
+    (function (list) {
+      var natural = new WeakMap();
+      function fit() {
+        var buttons = list.querySelectorAll('button');
+        var selected = null;
+        for (var b = 0; b < buttons.length; b++) {
+          var btn = buttons[b];
+          if (btn.getAttribute('aria-selected') === 'true') { selected = btn; continue; }
+          btn.style.width = ''; btn.style.marginLeft = ''; btn.style.marginRight = '';
+          btn.classList.remove('stuck-left');
+        }
+        if (!selected) { return; }
+        if (!natural.has(selected)) {
+          selected.style.width = ''; selected.style.marginLeft = ''; selected.style.marginRight = '';
+          natural.set(selected, selected.getBoundingClientRect().width);
+        }
+        var width = natural.get(selected);
+        var pad = parseFloat(getComputedStyle(list).paddingLeft) || 0;
+        var gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+        var prev = selected.previousElementSibling;
+        var left = prev ? prev.offsetLeft + prev.offsetWidth + gap : pad;
+        var viewLeft = list.scrollLeft + pad;
+        var viewRight = list.scrollLeft + list.clientWidth;
+        var cut = 0, side = '';
+        if (left < viewLeft) { cut = viewLeft - left; side = 'right'; }
+        else if (left + width > viewRight) { cut = left + width - viewRight; side = 'left'; }
+        selected.classList.toggle('stuck-left', left < viewLeft);
+        cut = Math.min(cut, Math.max(0, width - MIN));
+        selected.style.width = cut > 0 ? (width - cut) + 'px' : '';
+        selected.style.marginRight = side === 'right' && cut > 0 ? cut + 'px' : '';
+        selected.style.marginLeft = side === 'left' && cut > 0 ? cut + 'px' : '';
+      }
+      list.addEventListener('scroll', fit, { passive: true });
+      window.addEventListener('resize', fit);
+      list.addEventListener('click', function () { requestAnimationFrame(fit); });
+      document.addEventListener('click', function () { requestAnimationFrame(fit); });
+      requestAnimationFrame(fit);
+    })(lists[i]);
+  }
+})();
+</script>
+
+
+
+
